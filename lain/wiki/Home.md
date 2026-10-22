@@ -1,8 +1,8 @@
 Welcome to the Lain wiki!
 
-If you spot a typo or have a suggestion, please notify me opening an [issue](https://github.com/lcpz/lain/issues) format. Thank you.
+If you spot a typo or have a suggestion to improve these pages, please notify me opening an [issue](https://github.com/lcpz/lain/issues) format. Thank you.
 
-Dependency
+Dependencies
 ------------
 
 Package | Requested by | Reasons of choice
@@ -22,7 +22,11 @@ Installation
 git clone https://github.com/lcpz/lain.git ~/.config/awesome/lain
 ```
 
-Also available via [LuaRocks](https://luarocks.org/modules/aajjbb/lain).
+Also available via [LuaRocks](https://luarocks.org/modules/lcpz/lain):
+
+```shell
+luarocks install lain
+```
 
 Usage
 --------
