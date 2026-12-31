@@ -310,7 +310,6 @@ globalkeys = mytable.join(
             if c then
                 -- Aseguramos que la propiedad minimized sea falsa
                 c.minimized = false
-                c:emit_signal("request::activate", "key.unminimize", {raise = true})
                 c:activate { raise = true, context = "key.unminimize" }
             end
         end,
@@ -326,39 +325,39 @@ globalkeys = mytable.join(
     -- Pulseaudio volume control
     awful.key({ modkey }, "Up",
         function ()
-            os.execute("pactl -- set-sink-volume $(pactl list short sinks | grep RUNNING | cut -f1) +2%")
+            os.execute("pactl -- set-sink-volume @DEFAULT_SINK@ +2%")
         end,
         {description = "volume up", group = "hotkeys"}),
     awful.key({ modkey }, "Down",
         function ()
-            os.execute("pactl -- set-sink-volume $(pactl list short sinks | grep RUNNING | cut -f1) -2%")
+            os.execute("pactl -- set-sink-volume @DEFAULT_SINK@ -2%")
         end,
         {description = "volume down", group = "hotkeys"}),
     awful.key({ altkey }, "m",
         function ()
-            os.execute("pactl -- set-sink-mute $(pactl list short sinks | grep RUNNING | cut -f1) toggle")
+            os.execute("pactl -- set-sink-mute @DEFAULT_SINK@ toggle")
         end,
         {description = "toggle mute", group = "hotkeys"}),
     awful.key({ altkey, "Control" }, "5",
         function ()
-            os.execute("pactl -- set-sink-volume $(pactl list short sinks | grep RUNNING | cut -f1) 50%")
+            os.execute("pactl -- set-sink-volume @DEFAULT_SINK@ 50%")
         end,
-        {description = "volume 100%", group = "hotkeys"}),
+        {description = "volume 50%", group = "hotkeys"}),
     awful.key({ altkey, "Control" }, "0",
         function ()
-            os.execute("pactl -- set-sink-volume $(pactl list short sinks | grep RUNNING | cut -f1) 0%")
+            os.execute("pactl -- set-sink-volume @DEFAULT_SINK@ 0%")
         end,
         {description = "volume 0%", group = "hotkeys"}),
 
     -- Multimedia controls
     awful.key({ }, "XF86AudioRaiseVolume",
         function ()
-            os.execute("pactl -- set-sink-volume $(pactl list short sinks | grep RUNNING | cut -f1) +2%")
+            os.execute("pactl -- set-sink-volume @DEFAULT_SINK@ +2%")
         end,
         {description = "volume up", group = "hotkeys"}),
     awful.key({ }, "XF86AudioLowerVolume",
         function ()
-            os.execute("pactl -- set-sink-volume $(pactl list short sinks | grep RUNNING | cut -f1) -2%")
+            os.execute("pactl -- set-sink-volume @DEFAULT_SINK@ -2%")
         end,
         {description = "volume down", group = "hotkeys"}),
 
@@ -399,19 +398,6 @@ globalkeys = mytable.join(
             os.execute("mpc next")
         end,
         {description = "mpc next", group = "widgets"}),
-    awful.key({ altkey }, "0",
-        function ()
-            local common = { text = "MPD widget ", position = "top_middle", timeout = 2 }
-            if beautiful.mpd.timer.started then
-                beautiful.mpd.timer:stop()
-                common.text = common.text .. lain.util.markup.bold("OFF")
-            else
-                beautiful.mpd.timer:start()
-                common.text = common.text .. lain.util.markup.bold("ON")
-            end
-            naughty.notify(common)
-        end,
-        {description = "mpc on/off", group = "widgets"}),
 
     -- User programs
     awful.key({ modkey }, "q", function () awful.spawn(browser) end,

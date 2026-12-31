@@ -91,8 +91,22 @@ local cpu = lain.widget.cpu({
 })
 
 -- Coretemp
+-- Find the CPU sensor by type, since the zone number can change between boots
+local function cpu_tempfile()
+    for i = 0, 15 do
+        local zone = "/sys/devices/virtual/thermal/thermal_zone" .. i
+        local file = io.open(zone .. "/type")
+        if file then
+            local kind = file:read("*l")
+            file:close()
+            if kind == "x86_pkg_temp" then return zone .. "/temp" end
+        end
+    end
+end
+
 local tempicon = wibox.widget.imagebox(theme.widget_temp)
 local temp = lain.widget.temp({
+    tempfile = cpu_tempfile(),
     settings = function()
         widget:set_markup(markup.font(theme.font, " " .. coretemp_now .. "°C "))
     end
