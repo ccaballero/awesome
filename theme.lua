@@ -23,6 +23,7 @@ theme.fg_urgent                                 = "#CC9393"
 theme.bg_normal                                 = "#000000"
 theme.bg_focus                                  = "#505050"
 theme.bg_urgent                                 = "#1A1A1A"
+theme.bg_systray                                = theme.bg_focus
 theme.border_width                              = dpi(1)
 theme.border_normal                             = "#000000"
 theme.border_focus                              = "#FFFFFF"
@@ -48,6 +49,13 @@ theme.widget_mem                                = theme.dir .. "/icons/mem.png"
 theme.widget_cpu                                = theme.dir .. "/icons/cpu.png"
 theme.widget_temp                               = theme.dir .. "/icons/temp.png"
 theme.widget_net                                = theme.dir .. "/icons/net.png"
+theme.widget_vol                                = theme.dir .. "/icons/vol.png"
+theme.widget_vol_low                            = theme.dir .. "/icons/vol_low.png"
+theme.widget_vol_no                             = theme.dir .. "/icons/vol_no.png"
+theme.widget_vol_mute                           = theme.dir .. "/icons/vol_mute.png"
+theme.tasklist_fg_minimize                      = "#909090"
+theme.separator_tasklist                        = "#B4B4B4"
+theme.separator_tasklist_line                   = 1.5
 theme.tasklist_plain_task_name                  = true
 theme.tasklist_disable_icon                     = true
 theme.useless_gap                               = dpi(0)
@@ -123,6 +131,24 @@ local net = lain.widget.net({
     end
 })
 
+-- Volume
+local volicon = wibox.widget.imagebox(theme.widget_vol)
+local volume = lain.widget.volume({
+    settings = function()
+        local level = volume_now.level
+        if volume_now.muted then
+            volicon:set_image(theme.widget_vol_mute)
+        elseif not level or level == 0 then
+            volicon:set_image(theme.widget_vol_no)
+        elseif level <= 50 then
+            volicon:set_image(theme.widget_vol_low)
+        else
+            volicon:set_image(theme.widget_vol)
+        end
+        widget:set_markup(markup.font(theme.font, " " .. (level and level .. "%" or "--") .. " "))
+    end
+})
+
 -- Textclock
 local clock = awful.widget.watch(
     "date +'%A %d, %H:%M:%S'", 1,
@@ -152,10 +178,37 @@ function theme.at_screen_connect(s)
                            awful.button({}, 4, function () awful.layout.inc( 1) end),
                            awful.button({}, 5, function () awful.layout.inc(-1) end)))
     -- Create a taglist widget
-    s.mytaglist = awful.widget.taglist(s, awful.widget.taglist.filter.all, awful.util.taglist_buttons)
+    local tags_layout = wibox.layout.fixed.horizontal()
+    s.mytaglist = awful.widget.taglist {
+        screen  = s,
+        filter  = awful.widget.taglist.filter.all,
+        buttons = awful.util.taglist_buttons,
+        layout  = tags_layout,
+    }
 
     -- Create a tasklist widget
-    s.mytasklist = awful.widget.tasklist(s, awful.widget.tasklist.filter.currenttags, awful.util.tasklist_buttons)
+    local tasks_layout = separators.tasklist_layout {
+        bg         = theme.bg_normal,
+        bg_next    = theme.bg_focus,
+        -- Remove this function to have no arrow before the first window
+        bg_prev    = function()
+            if s.mypromptbox.widget.text ~= "" then return s.mypromptbox.bg end
+            local tags = tags_layout:get_children()
+            return tags[#tags] and tags[#tags].bg
+        end,
+        line_color = theme.separator_tasklist,
+        line_width = theme.separator_tasklist_line,
+    }
+    -- The first arrow depends on the background of the last tag
+    tags_layout:connect_signal("widget::layout_changed", function()
+        tasks_layout:emit_signal("widget::layout_changed")
+    end)
+    s.mytasklist = awful.widget.tasklist {
+        screen  = s,
+        filter  = awful.widget.tasklist.filter.currenttags,
+        buttons = awful.util.tasklist_buttons,
+        layout  = tasks_layout,
+    }
 
     -- Create the wibox
     s.mywibox = awful.wibar({ position = "bottom", screen = s, height = dpi(18), bg = theme.bg_normal, fg = theme.fg_normal })
@@ -169,26 +222,30 @@ function theme.at_screen_connect(s)
             s.mytaglist,
             s.mypromptbox,
         },
-        s.mytasklist, -- Middle widget
+        s.mytasklist, -- Middle widget, draws the arrow before the first right widget
         { -- Right widgets
             layout = wibox.layout.fixed.horizontal,
-            memicon,
-            mem.widget,
-            arrl_ld,
             wibox.container.background(cpuicon, theme.bg_focus),
             wibox.container.background(cpu.widget, theme.bg_focus),
             arrl_dl,
-            tempicon,
-            temp.widget,
+            memicon,
+            mem.widget,
             arrl_ld,
             wibox.container.background(neticon, theme.bg_focus),
             wibox.container.background(net.widget, theme.bg_focus),
             arrl_dl,
+            tempicon,
+            temp.widget,
+            arrl_ld,
+            wibox.container.background(volicon, theme.bg_focus),
+            wibox.container.background(volume.widget, theme.bg_focus),
+            arrl_dl,
             clock,
             spr,
-            wibox.widget.systray(),
             arrl_ld,
-            wibox.container.background(s.mylayoutbox, theme.bg_focus),
+            wibox.container.background(wibox.widget.systray(), theme.bg_focus),
+            arrl_dl,
+            s.mylayoutbox,
         },
     }
 end
