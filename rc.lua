@@ -71,6 +71,7 @@ run_once({ "unclutter -root" }) -- comma-separated entries
 run_once({ "sh /home/jacobian/.screenlayout/3-home.sh" })
 run_once({ "sh /home/jacobian/.screen.sh" })
 run_once({ "picom --backend glx" })
+run_once({ "numlockx on" })
 run_once({ "nm-applet" })
 run_once({ "mpd" })
 run_once({ "nitrogen --restore" })
@@ -159,6 +160,8 @@ beautiful.init(string.format("%s/.config/awesome/theme.lua", os.getenv("HOME")))
 
 -- Create a launcher widget and a main menu
 awful.util.mymainmenu = freedesktop.menu.build {
+    -- hide the system Google Chrome entry, only the user one is used
+    skip_items = { "^Google Chrome$" },
     before = {
         --{ "Awesome", myawesomemenu, beautiful.awesome_icon },
         -- other triads can be put here
