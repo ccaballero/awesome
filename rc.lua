@@ -77,17 +77,6 @@ run_once({ "mpd" })
 run_once({ "nitrogen --restore" })
 run_once({ "~/.conky/start.sh" })
 
--- This function implements the XDG autostart specification
---[[
-awful.spawn.with_shell(
-    'if (xrdb -query | grep -q "^awesome\\.started:\\s*true$"); then exit; fi;' ..
-    'xrdb -merge <<< "awesome.started:true";' ..
-    -- list each of your autostart commands, followed by ; inside single quotes, followed by ..
-    'dex --environment Awesome --autostart --search-paths ' ..
-    '"${XDG_CONFIG_HOME:-$HOME/.config}/autostart:${XDG_CONFIG_DIRS:-/etc/xdg}/autostart";' -- https://github.com/jceb/dex
-)
---]]
-
 -- }}}
 
 -- {{{ Variable definitions
@@ -97,7 +86,6 @@ local altkey       = "Mod1"
 local terminal     = "xfce4-terminal"
 local vi_focus     = false -- vi-like client focus https://github.com/lcpz/awesome-copycats/issues/275
 local cycle_prev   = true  -- cycle with only the previously focused client or all https://github.com/lcpz/awesome-copycats/issues/274
-local editor       = os.getenv("EDITOR") or "mousepad"
 local browser      = "firefox"
 local filemanager  = "thunar"
 
@@ -113,16 +101,6 @@ awful.layout.layouts = {
     awful.layout.suit.fair.horizontal,
     lain.layout.centerwork
 }
-
-lain.layout.termfair.nmaster           = 3
-lain.layout.termfair.ncol              = 1
-lain.layout.termfair.center.nmaster    = 3
-lain.layout.termfair.center.ncol       = 1
-lain.layout.cascade.tile.offset_x      = 2
-lain.layout.cascade.tile.offset_y      = 32
-lain.layout.cascade.tile.extra_padding = 5
-lain.layout.cascade.tile.nmaster       = 5
-lain.layout.cascade.tile.ncol          = 2
 
 awful.util.taglist_buttons = mytable.join(
     awful.button({ }, 1, function(t) t:view_only() end),
@@ -339,16 +317,6 @@ globalkeys = mytable.join(
         {description = "restore minimized", group = "client"}),
 
 
-    -- Widgets popups
-    --[[
-    awful.key({ altkey, }, "c", function () if beautiful.cal then beautiful.cal.show(7) end end,
-              {description = "show calendar", group = "widgets"}),
-    awful.key({ altkey, }, "h", function () if beautiful.fs then beautiful.fs.show(7) end end,
-              {description = "show filesystem", group = "widgets"}),
-    awful.key({ altkey, }, "w", function () if beautiful.weather then beautiful.weather.show(7) end end,
-              {description = "show weather", group = "widgets"}),
-    --]]
-
     -- Screen brightness
     awful.key({ }, "XF86MonBrightnessUp", function () os.execute("xbacklight -inc 10") end,
               {description = "+10%", group = "hotkeys"}),
@@ -359,31 +327,26 @@ globalkeys = mytable.join(
     awful.key({ modkey }, "Up",
         function ()
             os.execute("pactl -- set-sink-volume $(pactl list short sinks | grep RUNNING | cut -f1) +2%")
-            --beautiful.volume.update()
         end,
         {description = "volume up", group = "hotkeys"}),
     awful.key({ modkey }, "Down",
         function ()
             os.execute("pactl -- set-sink-volume $(pactl list short sinks | grep RUNNING | cut -f1) -2%")
-            --beautiful.volume.update()
         end,
         {description = "volume down", group = "hotkeys"}),
     awful.key({ altkey }, "m",
         function ()
             os.execute("pactl -- set-sink-mute $(pactl list short sinks | grep RUNNING | cut -f1) toggle")
-            --beautiful.volume.update()
         end,
         {description = "toggle mute", group = "hotkeys"}),
     awful.key({ altkey, "Control" }, "5",
         function ()
             os.execute("pactl -- set-sink-volume $(pactl list short sinks | grep RUNNING | cut -f1) 50%")
-            --beautiful.volume.update()
         end,
         {description = "volume 100%", group = "hotkeys"}),
     awful.key({ altkey, "Control" }, "0",
         function ()
             os.execute("pactl -- set-sink-volume $(pactl list short sinks | grep RUNNING | cut -f1) 0%")
-            --beautiful.volume.update()
         end,
         {description = "volume 0%", group = "hotkeys"}),
 
@@ -391,32 +354,27 @@ globalkeys = mytable.join(
     awful.key({ }, "XF86AudioRaiseVolume",
         function ()
             os.execute("pactl -- set-sink-volume $(pactl list short sinks | grep RUNNING | cut -f1) +2%")
-            --beautiful.volume.update()
         end,
         {description = "volume up", group = "hotkeys"}),
     awful.key({ }, "XF86AudioLowerVolume",
         function ()
             os.execute("pactl -- set-sink-volume $(pactl list short sinks | grep RUNNING | cut -f1) -2%")
-            --beautiful.volume.update()
         end,
         {description = "volume down", group = "hotkeys"}),
 
     awful.key({ }, "XF86AudioPlay",
         function ()
             os.execute("mpc toggle")
-            --beautiful.mpd.update()
         end,
         {description = "mpc toggle", group = "widgets"}),
     awful.key({ }, "XF86AudioPrev",
         function ()
             os.execute("mpc prev")
-            --beautiful.mpd.update()
         end,
         {description = "mpc prev", group = "widgets"}),
     awful.key({ }, "XF86AudioNext",
         function ()
             os.execute("mpc next")
-            --beautiful.mpd.update()
         end,
         {description = "mpc next", group = "widgets"}),
 
@@ -424,25 +382,21 @@ globalkeys = mytable.join(
     awful.key({ altkey, "Control" }, "Up",
         function ()
             os.execute("mpc toggle")
-            --beautiful.mpd.update()
         end,
         {description = "mpc toggle", group = "widgets"}),
     awful.key({ altkey, "Control" }, "Down",
         function ()
             os.execute("mpc stop")
-            --beautiful.mpd.update()
         end,
         {description = "mpc stop", group = "widgets"}),
     awful.key({ altkey, "Control" }, "Left",
         function ()
             os.execute("mpc prev")
-            --beautiful.mpd.update()
         end,
         {description = "mpc prev", group = "widgets"}),
     awful.key({ altkey, "Control" }, "Right",
         function ()
             os.execute("mpc next")
-            --beautiful.mpd.update()
         end,
         {description = "mpc next", group = "widgets"}),
     awful.key({ altkey }, "0",
