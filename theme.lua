@@ -137,9 +137,6 @@ local arrl_dl = separators.arrow_left(theme.bg_focus, "alpha")
 local arrl_ld = separators.arrow_left("alpha", theme.bg_focus)
 
 function theme.at_screen_connect(s)
-    -- Quake application
-    s.quake = lain.util.quake({ app = awful.util.terminal })
-
     -- Tags
     awful.tag(awful.util.tagnames, s, awful.layout.layouts[1])
 
@@ -184,6 +181,7 @@ function theme.at_screen_connect(s)
             tempicon,
             temp.widget,
             arrl_ld,
+            wibox.container.background(neticon, theme.bg_focus),
             wibox.container.background(net.widget, theme.bg_focus),
             arrl_dl,
             clock,

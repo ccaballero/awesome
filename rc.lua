@@ -89,7 +89,6 @@ local cycle_prev   = true  -- cycle with only the previously focused client or a
 local browser      = "firefox"
 local filemanager  = "thunar"
 
-awful.util.terminal = terminal
 awful.util.tagnames = { '⬅', '⬉', '⬆', '⬈', '➡' }
 awful.layout.layouts = {
     awful.layout.suit.floating,
@@ -145,7 +144,7 @@ awful.util.mymainmenu = freedesktop.menu.build {
         -- other triads can be put here
     },
     after = {
-        --{ "Hotkeys", function() hotkeys_popup.show_help(nil, awful.screen.focused()) end },
+        { "Hotkeys", function() hotkeys_popup.show_help(nil, awful.screen.focused()) end },
         { "Open terminal", terminal },
         { "Restart", awesome.restart },
         { "Quit", function() awesome.quit() end }
@@ -282,6 +281,8 @@ globalkeys = mytable.join(
     awful.key({ modkey,           }, "Return", function () awful.spawn(terminal)
         end,
         {description = "open a terminal", group = "launcher"}),
+    awful.key({ modkey,           }, "s", function() hotkeys_popup.show_help(nil, awful.screen.focused()) end,
+              {description = "show help", group = "awesome"}),
     awful.key({ modkey, "Control" }, "r", awesome.restart,
               {description = "reload awesome", group = "awesome"}),
     awful.key({ modkey, "Shift"   }, "q", awesome.quit,
@@ -315,12 +316,6 @@ globalkeys = mytable.join(
         end,
         {description = "restore minimized", group = "client"}),
 
-
-    -- Screen brightness
-    awful.key({ }, "XF86MonBrightnessUp", function () os.execute("xbacklight -inc 10") end,
-              {description = "+10%", group = "hotkeys"}),
-    awful.key({ }, "XF86MonBrightnessDown", function () os.execute("xbacklight -dec 10") end,
-              {description = "-10%", group = "hotkeys"}),
 
     -- Pulseaudio volume control
     awful.key({ modkey }, "Up",
